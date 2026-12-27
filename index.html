@@ -38,7 +38,7 @@
       overflow: hidden;
     }
 
-    /* Carro real (.webp) reduzido em ~15% e assentado no dinamômetro */
+    /* Carro real (.webp) assentado no dinamômetro */
     .car-layer {
       position: absolute;
       left: 50%;
@@ -48,7 +48,7 @@
       pointer-events: none;
       z-index: 2;
       filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.8));
-      transition: transform 0.2s ease, width 0.2s ease;
+      transition: transform 0.15s ease;
     }
     .car-layer img {
       width: 100%;
@@ -57,49 +57,38 @@
       image-rendering: pixelated;
     }
 
-    /* Hotspots limpos com visual pixel */
+    /* Apenas a caixinha de texto pixelada é clicável (sem caixa verde grande) */
     .hotspot {
       position: absolute;
-      background: transparent;
-      border: 1px solid transparent;
+      transform: translate(-50%, -50%);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      letter-spacing: 0.6px;
+      background: rgba(10, 14, 19, 0.92);
+      color: #c6f36b;
+      padding: 8px 12px;
+      border: 2px solid #3c4b59;
+      box-shadow: 0 3px 0 #000;
+      white-space: nowrap;
       cursor: pointer;
       z-index: 3;
-      transition: background 0.12s, border-color 0.12s;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding-bottom: 4px;
+      text-transform: uppercase;
+      transition: border-color 0.12s, background 0.12s, transform 0.1s;
     }
     .hotspot:hover, .hotspot:active {
-      background: rgba(198, 243, 107, 0.12);
-      border-color: rgba(198, 243, 107, 0.75);
-    }
-    .hotspot span {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 7px;
-      letter-spacing: 0.5px;
-      background: rgba(8, 11, 15, 0.9);
-      color: #c6f36b;
-      padding: 4px 6px;
-      border: 1px solid #3c4b59;
-      box-shadow: 0 2px 0 #000;
-      white-space: nowrap;
-      pointer-events: none;
-      text-transform: uppercase;
-    }
-    .hotspot:hover span {
       border-color: #c6f36b;
-      background: #141c24;
+      background: #16202a;
+      transform: translate(-50%, -50%) scale(1.05);
     }
 
-    /* Posição de cada setor na garagem reta */
-    #hs-tuning  { left: 1%;  top: 43%; width: 12%; height: 28%; }
-    #hs-lounge  { left: 13%; top: 41%; width: 22%; height: 20%; }
-    #hs-lift    { left: 55%; top: 37%; width: 17%; height: 26%; }
-    #hs-wheels  { left: 73%; top: 39%; width: 12%; height: 22%; }
-    #hs-dyno    { left: 32%; top: 76%; width: 36%; height: 9%;  }
+    /* Posição exata de cada etiqueta clicável na garagem */
+    #hs-tuning  { left: 7%;  top: 62%; }
+    #hs-lounge  { left: 24%; top: 57%; }
+    #hs-lift    { left: 63%; top: 61%; }
+    #hs-wheels  { left: 78%; top: 58%; }
+    #hs-dyno    { left: 50%; top: 82%; }
 
-    /* HUD Superior estilo placar retrô escuro (inspirado no Pixel Car Racer) */
+    /* HUD Superior estilo placar retrô escuro */
     .hud-top {
       position: absolute;
       top: 0;
@@ -263,16 +252,16 @@
       </div>
     </div>
 
-    <div class="car-layer">
+    <div class="car-layer" id="carLayer">
       <img id="carSprite" src="assets/cars/gol-g3.webp" alt="Carro atual" />
     </div>
 
-    <!-- Áreas clicáveis da Garagem -->
-    <button class="hotspot" id="hs-tuning" data-zone="tuning"><span>ACERTO</span></button>
-    <button class="hotspot" id="hs-lounge" data-zone="lounge"><span>CORRIDAS</span></button>
-    <button class="hotspot" id="hs-lift" data-zone="lift"><span>OFICINA</span></button>
-    <button class="hotspot" id="hs-wheels" data-zone="wheels"><span>LOJA</span></button>
-    <button class="hotspot" id="hs-dyno" data-zone="dyno"><span>DYNO</span></button>
+    <!-- Apenas as etiquetas pixeladas são clicáveis -->
+    <button class="hotspot" id="hs-tuning" data-zone="tuning">ACERTO</button>
+    <button class="hotspot" id="hs-lounge" data-zone="lounge">CORRIDAS</button>
+    <button class="hotspot" id="hs-lift" data-zone="lift">OFICINA</button>
+    <button class="hotspot" id="hs-wheels" data-zone="wheels">LOJA</button>
+    <button class="hotspot" id="hs-dyno" data-zone="dyno">DYNO</button>
 
     <!-- Barra inferior retrô -->
     <div class="hud-bottom">
@@ -300,6 +289,7 @@
     import { CARS } from './data/cars.js';
 
     const carSelect = document.getElementById('carSelect');
+    const carLayer = document.getElementById('carLayer');
     const carSprite = document.getElementById('carSprite');
     const carName = document.getElementById('carName');
     const carHp = document.getElementById('carHp');
@@ -307,6 +297,28 @@
     const modalBackdrop = document.getElementById('modalBackdrop');
     const modalTitle = document.getElementById('modalTitle');
     const modalDesc = document.getElementById('modalDesc');
+
+    // Ajuste fino individual de posição vertical (y) e escala (s) por carro.
+    // Valores negativos em y SOBEM o carro; positivos DESCEM o carro.
+    const CAR_OFFSETS = {
+      'gol-g3':          { y: 0,    s: 1.00 },
+      'chevette':        { y: 0,    s: 1.00 },
+      'uno':             { y: -14,  s: 0.96 },
+      'gol-gti':         { y: 0,    s: 1.00 },
+      'kadett':          { y: 0,    s: 1.00 },
+      'opala-diplomata': { y: 0,    s: 1.02 },
+      'omega':           { y: 0,    s: 1.02 },
+      'prelude':         { y: 0,    s: 1.00 },
+      'civic-si':        { y: 0,    s: 1.00 },
+      'golf-gti-mk7':    { y: 0,    s: 1.00 },
+      'jetta-gli':       { y: 0,    s: 1.00 },
+      'rx7':             { y: 0,    s: 1.00 },
+      'skyline-r32':     { y: 0,    s: 1.00 },
+      'supra':           { y: 0,    s: 1.00 },
+      'skyline-r34':     { y: 0,    s: 1.00 },
+      'm3-e46':          { y: 0,    s: 1.00 },
+      'rs3':             { y: 0,    s: 1.00 }
+    };
 
     let currentIndex = 0;
     let currentCar = CARS[0];
@@ -324,6 +336,9 @@
       carName.textContent = currentCar.name;
       carHp.textContent = `${currentCar.power}`;
       carMeta.textContent = `${currentCar.drivetrain} · ${currentCar.fuel === 'carb' ? 'CARB' : 'EFI'}`;
+
+      const off = CAR_OFFSETS[currentCar.id] || { y: 0, s: 1 };
+      carLayer.style.transform = `translate(-50%, calc(-50% + ${off.y}px)) scale(${off.s})`;
     }
 
     carSelect.addEventListener('change', (e) => updateCar(Number(e.target.value)));
