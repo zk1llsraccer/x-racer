@@ -1,4 +1,4 @@
-const CACHE_NAME = 'x-racer-v1';
+const CACHE_NAME = 'x-racer-v2';
 const ASSETS = [
   './',
   './index.html',
