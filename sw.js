@@ -1,4 +1,4 @@
-const CACHE_NAME = 'x-racer-v3';
+const CACHE_NAME = 'x-racer-v4';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
