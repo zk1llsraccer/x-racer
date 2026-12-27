@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0d1218" />
+  <link rel="manifest" href="manifest.json" />
+  <title>X RACER — Street Culture</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0d1218; color: #f0f4f4; padding: 20px; }
+    h1 { color: #c6f36b; margin: 0 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .card { background: #17212a; border: 1px solid #344351; border-radius: 10px; padding: 12px; }
+    .card img { width: 100%; height: auto; image-rendering: pixelated; display: block; margin-bottom: 10px; }
+    .meta { font-size: 12px; color: #91a0ac; }
+  </style>
+</head>
+<body>
+  <h1>X RACER — Teste de Sprites (17 carros)</h1>
+  <div class="grid" id="grid"></div>
+
+  <script type="module">
+    import { CARS } from './data/cars.js';
+
+    const grid = document.getElementById('grid');
+    grid.innerHTML = CARS.map(car => `
+      <div class="card">
+        <img src="${car.sprite}" alt="${car.name}" loading="lazy" />
+        <strong>${car.name}</strong>
+        <div class="meta">${car.tier} · ${car.origin} · ${car.drivetrain} · ${car.fuel === 'carb' ? 'Carburador' : 'EFI'}</div>
+      </div>
+    `).join('');
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>

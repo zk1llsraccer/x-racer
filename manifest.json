@@ -1,0 +1,16 @@
+{
+  "name": "X RACER — Street Culture",
+  "short_name": "X RACER",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0d1218",
+  "theme_color": "#0d1218",
+  "icons": [
+    {
+      "src": "assets/cars/gol-g3.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ]
+}
