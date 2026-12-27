@@ -8,14 +8,17 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0d1218" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
   <title>X RACER — Street Culture</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      background: #090c10;
+      background: #07090c;
       color: #f0f4f4;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: 'VT323', monospace;
       overflow: hidden;
       height: 100vh;
       display: flex;
@@ -30,21 +33,22 @@
       max-width: 1280px;
       aspect-ratio: 16 / 9;
       background: #11161d url('assets/bg/garage.webp') center / cover no-repeat;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.85);
+      border: 2px solid #232b34;
       overflow: hidden;
     }
 
-    /* Carro real (.webp) assentado sobre o dinamômetro central */
+    /* Carro real (.webp) reduzido em ~15% e assentado no dinamômetro */
     .car-layer {
       position: absolute;
       left: 50%;
-      top: 67%;
-      width: 46%;
+      top: 68%;
+      width: 39%;
       transform: translate(-50%, -50%);
       pointer-events: none;
       z-index: 2;
-      filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.78));
-      transition: transform 0.25s ease;
+      filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.8));
+      transition: transform 0.2s ease, width 0.2s ease;
     }
     .car-layer img {
       width: 100%;
@@ -53,101 +57,155 @@
       image-rendering: pixelated;
     }
 
-    /* Áreas clicáveis (Hotspots) alinhadas à nova imagem reta */
+    /* Hotspots limpos com visual pixel */
     .hotspot {
       position: absolute;
-      background: rgba(198, 243, 107, 0.06);
-      border: 1px solid rgba(198, 243, 107, 0.35);
-      border-radius: 8px;
+      background: transparent;
+      border: 1px solid transparent;
       cursor: pointer;
       z-index: 3;
-      transition: background 0.15s, border-color 0.15s, transform 0.15s;
+      transition: background 0.12s, border-color 0.12s;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding-bottom: 6px;
+      padding-bottom: 4px;
     }
     .hotspot:hover, .hotspot:active {
-      background: rgba(198, 243, 107, 0.2);
-      border-color: #c6f36b;
-      transform: scale(1.02);
+      background: rgba(198, 243, 107, 0.12);
+      border-color: rgba(198, 243, 107, 0.75);
     }
     .hotspot span {
-      background: rgba(13, 18, 24, 0.9);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      letter-spacing: 0.5px;
+      background: rgba(8, 11, 15, 0.9);
       color: #c6f36b;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      padding: 3px 8px;
-      border-radius: 4px;
-      border: 1px solid rgba(198, 243, 107, 0.45);
+      padding: 4px 6px;
+      border: 1px solid #3c4b59;
+      box-shadow: 0 2px 0 #000;
       white-space: nowrap;
       pointer-events: none;
+      text-transform: uppercase;
+    }
+    .hotspot:hover span {
+      border-color: #c6f36b;
+      background: #141c24;
     }
 
-    /* Posição exata de cada setor na nova garagem reta */
-    #hs-tuning  { left: 1%;  top: 43%; width: 12%; height: 28%; } /* Bancada / PCs */
-    #hs-lounge  { left: 13%; top: 41%; width: 22%; height: 20%; } /* Sofá / TV / Máquina */
-    #hs-lift    { left: 55%; top: 37%; width: 17%; height: 26%; } /* Elevador amarelo */
-    #hs-wheels  { left: 73%; top: 39%; width: 12%; height: 22%; } /* Estante de rodas */
-    #hs-dyno    { left: 32%; top: 76%; width: 36%; height: 9%;  } /* Faixa do Dino abaixo do carro */
+    /* Posição de cada setor na garagem reta */
+    #hs-tuning  { left: 1%;  top: 43%; width: 12%; height: 28%; }
+    #hs-lounge  { left: 13%; top: 41%; width: 22%; height: 20%; }
+    #hs-lift    { left: 55%; top: 37%; width: 17%; height: 26%; }
+    #hs-wheels  { left: 73%; top: 39%; width: 12%; height: 22%; }
+    #hs-dyno    { left: 32%; top: 76%; width: 36%; height: 9%;  }
 
-    /* HUD Superior */
+    /* HUD Superior estilo placar retrô escuro (inspirado no Pixel Car Racer) */
     .hud-top {
       position: absolute;
-      top: 10px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
       z-index: 4;
       pointer-events: none;
+      background: rgba(0, 0, 0, 0.55);
+      border-bottom: 2px solid #2b3440;
     }
-    .badge {
-      background: rgba(13, 18, 24, 0.85);
-      border: 1px solid #344351;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 12px;
+    .stat-box {
+      background: linear-gradient(180deg, rgba(22, 26, 32, 0.92) 0%, rgba(8, 10, 13, 0.92) 100%);
+      padding: 8px 14px;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 10px;
       pointer-events: auto;
-      backdrop-filter: blur(4px);
     }
-    .badge strong { color: #c6f36b; }
+    .stat-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: #8f9ba6;
+      text-transform: uppercase;
+    }
+    .stat-value {
+      font-family: 'VT323', monospace;
+      font-size: 26px;
+      line-height: 1;
+      color: #f4f7f7;
+      letter-spacing: 0.5px;
+    }
+    .stat-value.accent { color: #c6f36b; }
 
-    /* Seletor rápido de carros na parte inferior */
+    /* Barra inferior retrô com setinhas */
     .hud-bottom {
       position: absolute;
-      bottom: 10px;
-      left: 12px;
-      right: 12px;
+      bottom: 0;
+      left: 0;
+      right: 0;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      align-items: stretch;
+      background: linear-gradient(180deg, rgba(24, 29, 36, 0.95) 0%, rgba(9, 12, 16, 0.98) 100%);
+      border-top: 2px solid #2b3440;
       z-index: 4;
+      height: 44px;
     }
-    select, button {
-      background: rgba(13, 18, 24, 0.9);
-      color: #f0f4f4;
-      border: 1px solid #344351;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 600;
+    .car-switcher {
+      display: flex;
+      align-items: stretch;
+      min-width: 260px;
+    }
+    .arrow-btn {
+      width: 38px;
+      background: #141a21;
+      color: #c6f36b;
+      border: none;
+      border-right: 1px solid #2b3440;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
       cursor: pointer;
     }
-    button.primary {
-      background: #c6f36b;
-      color: #0d1218;
-      border-color: #c6f36b;
+    .arrow-btn:last-child {
+      border-right: 2px solid #2b3440;
+      border-left: 1px solid #2b3440;
     }
+    .arrow-btn:hover, .arrow-btn:active { background: #1e2833; }
 
-    /* Modal dos setores */
+    select {
+      flex: 1;
+      background: transparent;
+      color: #f0f4f4;
+      border: none;
+      padding: 0 10px;
+      font-family: 'VT323', monospace;
+      font-size: 20px;
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      text-align: center;
+    }
+    select option { background: #10151c; color: #f0f4f4; }
+
+    .btn-race {
+      background: #c6f36b;
+      color: #0b0f14;
+      border: none;
+      border-left: 2px solid #0b0f14;
+      padding: 0 22px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .btn-race:hover, .btn-race:active { background: #d6ff82; }
+
+    /* Modal retrô pixel */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.78);
       display: none;
       align-items: center;
       justify-content: center;
@@ -156,24 +214,53 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #141c24;
-      border: 1px solid #344351;
-      border-radius: 12px;
-      max-width: 460px;
+      background: #12171e;
+      border: 2px solid #c6f36b;
+      box-shadow: 0 0 0 3px #090c10, 0 18px 50px rgba(0,0,0,0.85);
+      max-width: 440px;
       width: 100%;
-      padding: 20px;
-      box-shadow: 0 18px 50px rgba(0,0,0,0.7);
+      padding: 18px;
     }
-    .modal h2 { margin: 0 0 8px; color: #c6f36b; font-size: 18px; }
-    .modal p { margin: 0 0 16px; color: #b8c4cf; font-size: 14px; line-height: 1.5; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .modal h2 {
+      margin: 0 0 12px;
+      color: #c6f36b;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .modal p {
+      margin: 0 0 16px;
+      color: #cfd8e0;
+      font-family: 'VT323', monospace;
+      font-size: 21px;
+      line-height: 1.25;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; }
+    .modal-actions button {
+      background: #1b232e;
+      color: #f0f4f4;
+      border: 1px solid #455666;
+      padding: 8px 14px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      cursor: pointer;
+    }
+    .modal-actions button:hover { border-color: #c6f36b; color: #c6f36b; }
   </style>
 </head>
 <body>
   <div class="stage">
+    <!-- HUD Superior retrô -->
     <div class="hud-top">
-      <div class="badge"><strong>X RACER</strong> · <span id="carName">VW Gol G3 1.8</span></div>
-      <div class="badge" id="carMeta">BR · FWD · Carburador · 99 cv</div>
+      <div class="stat-box">
+        <span class="stat-label">CAR</span>
+        <span class="stat-value accent" id="carName">VW Gol G3 1.8</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">HP</span>
+        <span class="stat-value" id="carHp">99</span>
+        <span class="stat-label" id="carMeta">FWD · CARB</span>
+      </div>
     </div>
 
     <div class="car-layer">
@@ -181,25 +268,30 @@
     </div>
 
     <!-- Áreas clicáveis da Garagem -->
-    <button class="hotspot" id="hs-tuning" data-zone="tuning"><span>ACERTO / PC</span></button>
+    <button class="hotspot" id="hs-tuning" data-zone="tuning"><span>ACERTO</span></button>
     <button class="hotspot" id="hs-lounge" data-zone="lounge"><span>CORRIDAS</span></button>
     <button class="hotspot" id="hs-lift" data-zone="lift"><span>OFICINA</span></button>
-    <button class="hotspot" id="hs-wheels" data-zone="wheels"><span>RODAS / LOJA</span></button>
-    <button class="hotspot" id="hs-dyno" data-zone="dyno"><span>DINAMÔMETRO</span></button>
+    <button class="hotspot" id="hs-wheels" data-zone="wheels"><span>LOJA</span></button>
+    <button class="hotspot" id="hs-dyno" data-zone="dyno"><span>DYNO</span></button>
 
+    <!-- Barra inferior retrô -->
     <div class="hud-bottom">
-      <select id="carSelect" aria-label="Selecionar carro"></select>
-      <button class="primary" id="btnRace">IR PARA PISTA</button>
+      <div class="car-switcher">
+        <button class="arrow-btn" id="prevCar" aria-label="Carro anterior">◄</button>
+        <select id="carSelect" aria-label="Selecionar carro"></select>
+        <button class="arrow-btn" id="nextCar" aria-label="Próximo carro">►</button>
+      </div>
+      <button class="btn-race" id="btnRace">PISTA ►</button>
     </div>
   </div>
 
-  <!-- Modal de resposta dos setores -->
+  <!-- Modal -->
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
-      <h2 id="modalTitle">Setor</h2>
+      <h2 id="modalTitle">SETOR</h2>
       <p id="modalDesc"></p>
       <div class="modal-actions">
-        <button id="modalClose">Fechar</button>
+        <button id="modalClose">FECHAR</button>
       </div>
     </div>
   </div>
@@ -210,49 +302,56 @@
     const carSelect = document.getElementById('carSelect');
     const carSprite = document.getElementById('carSprite');
     const carName = document.getElementById('carName');
+    const carHp = document.getElementById('carHp');
     const carMeta = document.getElementById('carMeta');
     const modalBackdrop = document.getElementById('modalBackdrop');
     const modalTitle = document.getElementById('modalTitle');
     const modalDesc = document.getElementById('modalDesc');
 
+    let currentIndex = 0;
     let currentCar = CARS[0];
 
     carSelect.innerHTML = CARS.map((c, i) =>
-      `<option value="${i}">${c.name} (${c.tier})</option>`
+      `<option value="${i}">${c.name}</option>`
     ).join('');
 
     function updateCar(index) {
-      currentCar = CARS[index];
+      currentIndex = (index + CARS.length) % CARS.length;
+      currentCar = CARS[currentIndex];
+      carSelect.value = currentIndex;
       carSprite.src = currentCar.sprite;
       carSprite.alt = currentCar.name;
       carName.textContent = currentCar.name;
-      carMeta.textContent = `${currentCar.origin} · ${currentCar.drivetrain} · ${currentCar.fuel === 'carb' ? 'Carburador' : 'EFI'} · ${currentCar.power} cv`;
+      carHp.textContent = `${currentCar.power}`;
+      carMeta.textContent = `${currentCar.drivetrain} · ${currentCar.fuel === 'carb' ? 'CARB' : 'EFI'}`;
     }
 
     carSelect.addEventListener('change', (e) => updateCar(Number(e.target.value)));
+    document.getElementById('prevCar').addEventListener('click', () => updateCar(currentIndex - 1));
+    document.getElementById('nextCar').addEventListener('click', () => updateCar(currentIndex + 1));
 
     const ZONES = {
       tuning: () => ({
-        title: currentCar.fuel === 'carb' ? 'Bancada de Carburador' : 'Estação de Injeção (EFI)',
+        title: currentCar.fuel === 'carb' ? 'BANCADA DE CARBURADOR' : 'ESTACAO EFI',
         desc: currentCar.fuel === 'carb'
-          ? `O ${currentCar.name} é carburado. Aqui você vai acertar giclagem, ponto de ignição e marcha lenta.`
-          : `O ${currentCar.name} tem injeção eletrônica. Aqui vai abrir o PC de acerto com mapa de combustível, ponto e pressão de turbo.`
+          ? `${currentCar.name} e carburado. Aqui voce acerta giclagem, ponto de ignicao e marcha lenta.`
+          : `${currentCar.name} tem injecao eletronica. Aqui abre o mapa de combustivel, ponto e pressao de turbo.`
       }),
       lounge: () => ({
-        title: 'Lounge — Corridas e Eventos',
-        desc: 'Aqui entram os campeonatos de rua, rachas da madrugada e desafios por classe (Baixa, Média e Avançada).'
+        title: 'LOUNGE - CORRIDAS',
+        desc: 'Campeonatos de rua, rachas da madrugada e desafios por classe (Baixa, Media e Avancada).'
       }),
       dyno: () => ({
-        title: 'Dinamômetro de Rolo',
-        desc: `Puxada do ${currentCar.name}: ${currentCar.power} cv | ${currentCar.torque} kgfm | Corte em ${currentCar.redline} RPM.`
+        title: 'DINAMOMETRO',
+        desc: `Puxada do ${currentCar.name}: ${currentCar.power} CV | ${currentCar.torque} KGFM | Corte em ${currentCar.redline} RPM.`
       }),
       lift: () => ({
-        title: 'Elevador — Oficina e Preparação',
-        desc: 'Aqui entram troca de peças (turbo, escape, suspensão, câmbio), rebaixamento e pintura em tempo real.'
+        title: 'ELEVADOR - OFICINA',
+        desc: 'Troca de pecas (turbo, escape, suspensao, cambio), rebaixamento e pintura em tempo real.'
       }),
       wheels: () => ({
-        title: 'Rodas e Concessionária',
-        desc: 'Acesso à loja de rodas e à concessionária com os 17 carros (BR, JDM e Euro).'
+        title: 'RODAS E LOJA',
+        desc: 'Acesso a loja de rodas e a concessionaria com os 17 carros (BR, JDM e Euro).'
       })
     };
 
@@ -266,8 +365,8 @@
     });
 
     document.getElementById('btnRace').addEventListener('click', () => {
-      modalTitle.textContent = 'Pista de Arrancada (402 m)';
-      modalDesc.textContent = `Pronto para alinhar o ${currentCar.name}. O próximo módulo depois da Garagem será a pista com burnout, pinheirinho e câmbio manual.`;
+      modalTitle.textContent = 'PISTA DE ARRANCADA';
+      modalDesc.textContent = `Pronto para alinhar o ${currentCar.name} nos 402m com burnout, pinheirinho e cambio manual.`;
       modalBackdrop.classList.add('open');
     });
 
@@ -275,6 +374,8 @@
     modalBackdrop.addEventListener('click', (e) => {
       if (e.target === modalBackdrop) modalBackdrop.classList.remove('open');
     });
+
+    updateCar(0);
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
