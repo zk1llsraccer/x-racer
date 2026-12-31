@@ -41,7 +41,7 @@
       align-items: center;
       gap: 12px;
       padding: 0 12px;
-      z-index: 10;
+      z-index: 20;
     }
     .btn-back {
       background: #141a21;
@@ -52,6 +52,7 @@
       font-size: 7px;
       cursor: pointer;
     }
+    .btn-back:hover { border-color: #c6f36b; }
     .progress-wrap { display: flex; flex-direction: column; gap: 4px; }
     .progress-labels {
       display: flex;
@@ -86,6 +87,7 @@
       cursor: pointer;
     }
     .dist-btn.active { background: #c6f36b; color: #0b0f14; border-color: #c6f36b; }
+
     .track-viewport {
       position: relative;
       flex: 1;
@@ -150,9 +152,10 @@
       z-index: 2;
       pointer-events: none;
     }
+
+    /* Pinheirinho agora se move junto com a linha de largada */
     .tree {
       position: absolute;
-      left: 34%;
       top: 20%;
       background: #101419;
       border: 2px solid #3c4b59;
@@ -162,6 +165,7 @@
       gap: 6px;
       z-index: 6;
       box-shadow: 0 6px 18px rgba(0,0,0,0.8);
+      pointer-events: none;
     }
     .bulb {
       width: 16px;
@@ -173,6 +177,7 @@
     .bulb.amber.on { background: #ffc83d; box-shadow: 0 0 14px #ffc83d; }
     .bulb.green.on { background: #64ff64; box-shadow: 0 0 18px #64ff64; }
     .bulb.red.on   { background: #ff4545; box-shadow: 0 0 18px #ff4545; }
+
     .car {
       position: absolute;
       left: 16%;
@@ -203,6 +208,7 @@
       text-align: center;
     }
     .banner.red { color: #ff4f4f; }
+
     .hud-bottom {
       height: 108px;
       background: linear-gradient(180deg, #161c24 0%, #090c10 100%);
@@ -260,6 +266,7 @@
     .rpm-bar-wrap { height: 16px; background: #171e26; border: 1px solid #2b3440; overflow: hidden; }
     .rpm-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #64ff64 0%, #ffd23f 72%, #ff4545 100%); }
     .dash-meta { display: flex; justify-content: space-between; font-family: 'Press Start 2P', monospace; font-size: 6px; color: #8f9ba6; }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -267,7 +274,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 20;
+      z-index: 30;
       padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
@@ -301,7 +308,7 @@
 <body>
   <div class="stage">
     <div class="hud-top">
-      <button class="btn-back" id="btnBack">◄ GARAGEM</button>
+      <button class="btn-back" id="btnBack" onclick="window.location.href='./index.html'">◄ GARAGEM</button>
       <div class="progress-wrap">
         <div class="progress-labels">
           <span>0m</span>
@@ -328,7 +335,7 @@
       </div>
       <div class="marker-line" id="startLine"></div>
       <div class="marker-line" id="finishLine"></div>
-      <div class="tree">
+      <div class="tree" id="tree">
         <div class="bulb amber" id="b1"></div>
         <div class="bulb amber" id="b2"></div>
         <div class="bulb amber" id="b3"></div>
@@ -375,23 +382,22 @@
         <div class="res-item"><small>VELOCIDADE</small><span id="resTrap">0 km/h</span></div>
       </div>
       <div class="modal-actions">
-        <button id="resGarage">GARAGEM</button>
+        <button id="resGarage" onclick="window.location.href='./index.html'">GARAGEM</button>
         <button class="primary" id="resRetry">CORRER DE NOVO</button>
       </div>
     </div>
   </div>
 
   <script type="module">
-    const btnBack = document.getElementById('btnBack');
-    const resGarage = document.getElementById('resGarage');
     const banner = document.getElementById('banner');
 
-    // Voltar para a garagem sempre funciona (mesmo se algo falhar)
-    btnBack.addEventListener('click', () => { window.location.href = 'index.html'; });
-    resGarage.addEventListener('click', () => { window.location.href = 'index.html'; });
+    // Relação padrão (pronta para ler car.gears / car.finalDrive da Oficina depois)
+    const DEFAULT_GEARS = [0, 3.45, 2.05, 1.38, 1.03, 0.82];
+    const DEFAULT_FINAL = 3.90;
+    const WHEEL_CIRCUMFERENCE = 1.92; // metros por volta do pneu
 
     const FALLBACK_CARS = [
-      { id: 'gol-g3', name: 'VW Gol G3 1.8', power: 99, torque: 15.5, redline: 6000, drivetrain: 'FWD', sprite: 'assets/cars/gol-g3.webp' },
+      { id: 'gol-g3', name: 'VW Gol G3 1.8', power: 99, torque: 15.5, redline: 6200, drivetrain: 'FWD', sprite: 'assets/cars/gol-g3.webp' },
       { id: 'uno', name: 'Fiat Uno Turbo 1.4', power: 118, torque: 17.5, redline: 6500, drivetrain: 'FWD', sprite: 'assets/cars/uno.webp' }
     ];
 
@@ -414,11 +420,19 @@
       candidates.sort((a, b) => Math.abs(a.power - playerCar.power) - Math.abs(b.power - playerCar.power));
       const rivalCar = candidates[0] || CARS[1] || CARS[0];
 
+      // Lê relação da oficina se existir, senão usa a padrão
+      const pGears = playerCar.gears || DEFAULT_GEARS;
+      const pFinal = playerCar.finalDrive || DEFAULT_FINAL;
+      const rGears = rivalCar.gears || DEFAULT_GEARS;
+      const rFinal = rivalCar.finalDrive || DEFAULT_FINAL;
+
+      const trackEl = document.getElementById('track');
       const layerSky = document.getElementById('layerSky');
       const layerWall = document.getElementById('layerWall');
       const layerRoad = document.getElementById('layerRoad');
       const startLine = document.getElementById('startLine');
       const finishLine = document.getElementById('finishLine');
+      const treeEl = document.getElementById('tree');
       const rivalEl = document.getElementById('rivalCar');
       const rpmFill = document.getElementById('rpmFill');
       const shiftLight = document.getElementById('shiftLight');
@@ -439,8 +453,8 @@
       let gasDown = false;
       let gear = 1;
       let rpm = 900;
-      let speed = 0;
-      let dist = 0;
+      let speed = 0; // m/s
+      let dist = 0;  // m
       let rSpeed = 0;
       let rDist = 0;
       let rGear = 1;
@@ -453,10 +467,16 @@
       let rivalFinish = null;
       let stageTimers = [];
 
-      const GEARS = [0, 3.6, 2.25, 1.55, 1.18, 0.94, 0.78];
       const PX_PER_METER = 18;
-      const redline = playerCar.redline || 6800;
-      const gripBonus = playerCar.drivetrain === 'AWD' ? 1.18 : (playerCar.drivetrain === 'RWD' ? 1.06 : 0.96);
+      const pRedline = playerCar.redline || 6500;
+      const rRedline = rivalCar.redline || 6500;
+      const gripBonus = playerCar.drivetrain === 'AWD' ? 1.18 : (playerCar.drivetrain === 'RWD' ? 1.06 : 0.98);
+
+      function calcRpmFromSpeed(spdMs, g, gears, finalDrive) {
+        const ratio = gears[g] * finalDrive;
+        const wheelRps = spdMs / WHEEL_CIRCUMFERENCE;
+        return wheelRps * ratio * 60;
+      }
 
       function clearStageTimers() {
         stageTimers.forEach((t) => clearTimeout(t));
@@ -509,10 +529,10 @@
       }
 
       function shiftUp() {
-        if (gear < 5) { gear++; rpm = Math.max(1800, rpm * 0.66); }
+        if (gear < pGears.length - 1) gear++;
       }
       function shiftDown() {
-        if (gear > 1) { gear--; rpm = Math.min(redline, rpm * 1.32); }
+        if (gear > 1) gear--;
       }
 
       function loop(ts) {
@@ -521,7 +541,7 @@
         lastTs = ts;
 
         if (state === 'staging') {
-          rpm = gasDown ? Math.min(redline - 150, rpm + 6500 * dt) : Math.max(900, rpm - 4500 * dt);
+          rpm = gasDown ? Math.min(pRedline - 150, rpm + 6800 * dt) : Math.max(900, rpm - 4500 * dt);
         }
 
         if (state === 'racing') {
@@ -529,30 +549,35 @@
           lblTime.textContent = `${elapsed.toFixed(3)}s`;
           if (gasDown && reactionTime === null) reactionTime = Math.max(0, (ts - greenTime) / 1000);
 
-          const powerFactor = (playerCar.power / 100) * gripBonus;
-          const rpmRatio = rpm / redline;
-          const torqueCurve = Math.sin(Math.min(1, rpmRatio) * Math.PI * 0.92);
-          const gearMult = GEARS[gear];
+          // RPM real ligado à velocidade da roda e à marcha engatada
+          const wheelRpm = calcRpmFromSpeed(speed, gear, pGears, pFinal);
+          rpm = Math.max(950, Math.min(pRedline, wheelRpm));
 
-          if (gasDown) {
-            const accel = powerFactor * gearMult * (1.8 + torqueCurve * 2.4) * (rpm >= redline ? 0.15 : 1);
+          // Curva de torque simplificada: forte no meio/alto, fraca se trocar marcha muito cedo
+          const rpmNorm = rpm / pRedline;
+          const torqueEff = 0.25 + 0.75 * Math.sin(Math.min(1, rpmNorm) * Math.PI * 0.92);
+          const ratio = pGears[gear] * pFinal;
+
+          if (gasDown && rpm < pRedline) {
+            const accel = (playerCar.power / 120) * gripBonus * (ratio / 10) * torqueEff * 9.5;
             speed += accel * dt;
-            rpm += (2600 + gearMult * 1550) * (rpm >= redline ? 0.05 : 1) * dt;
-          } else {
-            speed = Math.max(0, speed - 3.2 * dt);
-            rpm = Math.max(900, rpm - 3800 * dt);
+          } else if (!gasDown) {
+            speed = Math.max(0, speed - 3.0 * dt);
           }
 
-          speed = Math.max(0, speed - (speed * speed) * 0.0011 * dt);
-          rpm = Math.min(redline, Math.max(900, rpm));
+          // Resistência do ar
+          speed = Math.max(0, speed - (speed * speed) * 0.00095 * dt);
           dist += speed * dt;
 
-          const rPower = ((rivalCar.power / 100) * 1.01) * 0.95;
-          const rRedline = rivalCar.redline || 6800;
-          rSpeed += rPower * GEARS[rGear] * 3.1 * dt;
-          rSpeed = Math.max(0, rSpeed - (rSpeed * rSpeed) * 0.0011 * dt);
-          rRpm += (2400 + GEARS[rGear] * 1500) * dt;
-          if (rRpm > rRedline * 0.93 && rGear < 5) { rGear++; rRpm *= 0.67; }
+          // IA do rival usando a mesma física real
+          const rWheelRpm = calcRpmFromSpeed(rSpeed, rGear, rGears, rFinal);
+          rRpm = Math.max(950, Math.min(rRedline, rWheelRpm));
+          const rTorqueEff = 0.28 + 0.72 * Math.sin(Math.min(1, rRpm / rRedline) * Math.PI * 0.92);
+          const rRatio = rGears[rGear] * rFinal;
+          const rAccel = (rivalCar.power / 125) * (rRatio / 10) * rTorqueEff * 9.2;
+          rSpeed += rAccel * dt;
+          rSpeed = Math.max(0, rSpeed - (rSpeed * rSpeed) * 0.00095 * dt);
+          if (rRpm > rRedline * 0.94 && rGear < rGears.length - 1) rGear++;
           rDist += rSpeed * dt;
 
           if (playerFinish === null && dist >= trackLength) playerFinish = elapsed;
@@ -565,20 +590,28 @@
           }
         }
 
+        // Parallax e posição da largada/chegada/Pinheirinho em relação ao palco
+        const stageW = trackEl.clientWidth || 1280;
         const px = dist * PX_PER_METER;
+        const startX = stageW * 0.34 - px;
+
         layerSky.style.backgroundPosition = `${-px * 0.08}px 0`;
         layerWall.style.backgroundPosition = `${-px * 0.45}px 0`;
         layerRoad.style.backgroundPosition = `${-px}px 46%`;
-        startLine.style.left = `${(16 * window.innerWidth / 100) - px + 140}px`;
-        finishLine.style.left = `${(trackLength - dist) * PX_PER_METER + (window.innerWidth * 0.25)}px`;
+
+        startLine.style.left = `${startX}px`;
+        treeEl.style.left = `${startX + 18}px`; // Pinheirinho vai embora junto com a largada!
+        finishLine.style.left = `${startX + trackLength * PX_PER_METER}px`;
+
         rivalEl.style.transform = `translateX(${(rDist - dist) * 14}px)`;
         progPlayer.style.left = `${Math.min(100, (dist / trackLength) * 100)}%`;
         progRival.style.left = `${Math.min(100, (rDist / trackLength) * 100)}%`;
+
         valSpeed.textContent = Math.round(speed * 3.6);
         valGear.textContent = gear;
         valRpm.textContent = `${Math.round(rpm)} RPM`;
-        rpmFill.style.width = `${Math.min(100, (rpm / redline) * 100)}%`;
-        shiftLight.classList.toggle('on', rpm > redline * 0.89);
+        rpmFill.style.width = `${Math.min(100, (rpm / pRedline) * 100)}%`;
+        shiftLight.classList.toggle('on', rpm > pRedline * 0.89);
 
         requestAnimationFrame(loop);
       }
