@@ -38,7 +38,7 @@
       overflow: hidden;
     }
 
-    /* Carro ancorado pela BASE (bottom) para todos os 17 carros assentarem na mesma linha */
+    /* Carro ancorado pela BASE (bottom) com transição de entrada/saída */
     .car-layer {
       position: absolute;
       left: 50%;
@@ -49,7 +49,10 @@
       pointer-events: none;
       z-index: 2;
       filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.8));
-      transition: transform 0.15s ease;
+      transition: transform 0.22s ease-in-out, opacity 0.18s ease;
+    }
+    .car-layer.no-transition {
+      transition: none !important;
     }
     .car-layer img {
       width: 100%;
@@ -281,122 +284,4 @@
       <h2 id="modalTitle">SETOR</h2>
       <p id="modalDesc"></p>
       <div class="modal-actions">
-        <button id="modalClose">FECHAR</button>
-      </div>
-    </div>
-  </div>
-
-  <script type="module">
-    import { CARS } from './data/cars.js';
-
-    const carSelect = document.getElementById('carSelect');
-    const carLayer = document.getElementById('carLayer');
-    const carSprite = document.getElementById('carSprite');
-    const carName = document.getElementById('carName');
-    const carHp = document.getElementById('carHp');
-    const carMeta = document.getElementById('carMeta');
-    const modalBackdrop = document.getElementById('modalBackdrop');
-    const modalTitle = document.getElementById('modalTitle');
-    const modalDesc = document.getElementById('modalDesc');
-
-    // x: negativo puxa pra esquerda (trás) | positivo pra direita (frente)
-    // y: positivo DESCE o carro | negativo SOBE o carro
-    // s: escala
-    const CAR_OFFSETS = {
-      'gol-g3':          { x: 0,   y: 0,  s: 1.00 }, // referência
-      'chevette':        { x: 0,   y: 12, s: 1.00 },
-      'uno':             { x: 0,   y: 0,  s: 0.96 },
-      'gol-gti':         { x: 0,   y: 12, s: 1.00 },
-      'kadett':          { x: 0,   y: 12, s: 1.00 },
-      'opala-diplomata': { x: -18, y: 14, s: 1.02 }, // puxa pra trás e desce
-      'omega':           { x: -18, y: 14, s: 1.02 },
-      'prelude':         { x: -14, y: 12, s: 1.00 },
-      'civic-si':        { x: 0,   y: 0,  s: 1.00 }, // voltou ao normal
-      'golf-gti-mk7':    { x: 0,   y: 0,  s: 1.00 },
-      'jetta-gli':       { x: 0,   y: 12, s: 1.00 },
-      'rx7':             { x: 0,   y: 12, s: 1.00 },
-      'skyline-r32':     { x: 0,   y: 12, s: 1.00 },
-      'supra':           { x: 0,   y: 12, s: 1.00 },
-      'skyline-r34':     { x: 0,   y: 12, s: 1.00 },
-      'm3-e46':          { x: 0,   y: 12, s: 1.00 },
-      'rs3':             { x: 0,   y: 12, s: 1.00 }
-    };
-
-    let currentIndex = 0;
-    let currentCar = CARS[0];
-
-    carSelect.innerHTML = CARS.map((c, i) =>
-      `<option value="${i}">${c.name}</option>`
-    ).join('');
-
-    function updateCar(index) {
-      currentIndex = (index + CARS.length) % CARS.length;
-      currentCar = CARS[currentIndex];
-      carSelect.value = currentIndex;
-      carSprite.src = currentCar.sprite;
-      carSprite.alt = currentCar.name;
-      carName.textContent = currentCar.name;
-      carHp.textContent = `${currentCar.power}`;
-      carMeta.textContent = `${currentCar.drivetrain} · ${currentCar.fuel === 'carb' ? 'CARB' : 'EFI'}`;
-
-      const off = CAR_OFFSETS[currentCar.id] || { x: 0, y: 0, s: 1 };
-carLayer.style.transform = `translateX(calc(-50% + ${off.x}px)) translateY(${off.y}px) scale(${off.s})`;
-    }
-
-    carSelect.addEventListener('change', (e) => updateCar(Number(e.target.value)));
-    document.getElementById('prevCar').addEventListener('click', () => updateCar(currentIndex - 1));
-    document.getElementById('nextCar').addEventListener('click', () => updateCar(currentIndex + 1));
-
-    const ZONES = {
-      tuning: () => ({
-        title: currentCar.fuel === 'carb' ? 'BANCADA DE CARBURADOR' : 'ESTACAO EFI',
-        desc: currentCar.fuel === 'carb'
-          ? `${currentCar.name} e carburado. Aqui voce acerta giclagem, ponto de ignicao e marcha lenta.`
-          : `${currentCar.name} tem injecao eletronica. Aqui abre o mapa de combustivel, ponto e pressao de turbo.`
-      }),
-      lounge: () => ({
-        title: 'LOUNGE - CORRIDAS',
-        desc: 'Campeonatos de rua, rachas da madrugada e desafios por classe (Baixa, Media e Avancada).'
-      }),
-      dyno: () => ({
-        title: 'DINAMOMETRO',
-        desc: `Puxada do ${currentCar.name}: ${currentCar.power} CV | ${currentCar.torque} KGFM | Corte em ${currentCar.redline} RPM.`
-      }),
-      lift: () => ({
-        title: 'ELEVADOR - OFICINA',
-        desc: 'Troca de pecas (turbo, escape, suspensao, cambio), rebaixamento e pintura em tempo real.'
-      }),
-      wheels: () => ({
-        title: 'RODAS E LOJA',
-        desc: 'Acesso a loja de rodas e a concessionaria com os 17 carros (BR, JDM e Euro).'
-      })
-    };
-
-    document.querySelectorAll('.hotspot').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const info = ZONES[btn.dataset.zone]();
-        modalTitle.textContent = info.title;
-        modalDesc.textContent = info.desc;
-        modalBackdrop.classList.add('open');
-      });
-    });
-
-    document.getElementById('btnRace').addEventListener('click', () => {
-      modalTitle.textContent = 'PISTA DE ARRANCADA';
-      modalDesc.textContent = `Pronto para alinhar o ${currentCar.name} nos 402m com burnout, pinheirinho e cambio manual.`;
-      modalBackdrop.classList.add('open');
-    });
-
-    document.getElementById('modalClose').addEventListener('click', () => modalBackdrop.classList.remove('open'));
-    modalBackdrop.addEventListener('click', (e) => {
-      if (e.target === modalBackdrop) modalBackdrop.classList.remove('open');
-    });
-
-    updateCar(0);
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js');
-    }
-  </script>
-</body>
-</html>
+        <button
