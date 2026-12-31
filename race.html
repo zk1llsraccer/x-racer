@@ -3,13 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0d1218" />
+  <title>X RACER — Pista de Arrancada</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <title>X RACER — Pista de Arrancada</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     body {
@@ -23,7 +20,6 @@
       align-items: center;
       justify-content: center;
     }
-
     .stage {
       position: relative;
       width: 100%;
@@ -36,8 +32,6 @@
       display: flex;
       flex-direction: column;
     }
-
-    /* HUD Superior */
     .hud-top {
       height: 44px;
       background: rgba(8, 10, 13, 0.95);
@@ -58,14 +52,7 @@
       font-size: 7px;
       cursor: pointer;
     }
-    .btn-back:hover { border-color: #c6f36b; }
-
-    /* Barra de progresso da pista */
-    .progress-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .progress-wrap { display: flex; flex-direction: column; gap: 4px; }
     .progress-labels {
       display: flex;
       justify-content: space-between;
@@ -88,11 +75,7 @@
     }
     #progPlayer { background: #c6f36b; z-index: 2; }
     #progRival  { background: #ff5555; z-index: 1; }
-
-    .dist-toggle {
-      display: flex;
-      gap: 4px;
-    }
+    .dist-toggle { display: flex; gap: 4px; }
     .dist-btn {
       background: #141a21;
       color: #8f9ba6;
@@ -102,21 +85,13 @@
       font-size: 7px;
       cursor: pointer;
     }
-    .dist-btn.active {
-      background: #c6f36b;
-      color: #0b0f14;
-      border-color: #c6f36b;
-    }
-
-    /* Cenário da Pista em Parallax */
+    .dist-btn.active { background: #c6f36b; color: #0b0f14; border-color: #c6f36b; }
     .track-viewport {
       position: relative;
       flex: 1;
       overflow: hidden;
       background: linear-gradient(180deg, #090e1a 0%, #152136 52%, #1d283a 100%);
     }
-
-    /* Horizonte / Cidade distante (lento) */
     .layer-skyline {
       position: absolute;
       top: 12%;
@@ -130,8 +105,6 @@
       background-repeat: repeat-x;
       opacity: 0.9;
     }
-
-    /* Muro e postes (médio) */
     .layer-wall {
       position: absolute;
       top: 40%;
@@ -145,8 +118,6 @@
       border-top: 2px solid #3c4b59;
       border-bottom: 3px solid #12171e;
     }
-
-    /* Asfalto (rápido) */
     .layer-road {
       position: absolute;
       top: 56%;
@@ -169,8 +140,6 @@
     }
     .road-shoulder.top { top: 0; }
     .road-shoulder.bot { bottom: 0; }
-
-    /* Faixas de largada / chegada que passam conforme os metros */
     .marker-line {
       position: absolute;
       top: 56%;
@@ -181,8 +150,6 @@
       z-index: 2;
       pointer-events: none;
     }
-
-    /* Pinheirinho (Semáforo de Arrancada) */
     .tree {
       position: absolute;
       left: 34%;
@@ -206,8 +173,6 @@
     .bulb.amber.on { background: #ffc83d; box-shadow: 0 0 14px #ffc83d; }
     .bulb.green.on { background: #64ff64; box-shadow: 0 0 18px #64ff64; }
     .bulb.red.on   { background: #ff4545; box-shadow: 0 0 18px #ff4545; }
-
-    /* Carros na pista */
     .car {
       position: absolute;
       left: 16%;
@@ -224,15 +189,13 @@
     }
     #rivalCar  { bottom: 27%; opacity: 0.95; z-index: 3; }
     #playerCar { bottom: 6%;  z-index: 4; }
-
-    /* Banner central (READY / GO / FALSE START) */
     .banner {
       position: absolute;
       left: 50%;
       top: 34%;
       transform: translate(-50%, -50%);
       font-family: 'Press Start 2P', monospace;
-      font-size: 20px;
+      font-size: 18px;
       color: #c6f36b;
       text-shadow: 0 4px 0 #000;
       z-index: 7;
@@ -240,8 +203,6 @@
       text-align: center;
     }
     .banner.red { color: #ff4f4f; }
-
-    /* Painel inferior de controles */
     .hud-bottom {
       height: 108px;
       background: linear-gradient(180deg, #161c24 0%, #090c10 100%);
@@ -253,12 +214,7 @@
       padding: 10px 14px;
       z-index: 10;
     }
-
-    .ctrl-group {
-      display: flex;
-      gap: 8px;
-      height: 100%;
-    }
+    .ctrl-group { display: flex; gap: 8px; height: 100%; }
     .pedal-btn {
       flex: 1;
       background: #141a21;
@@ -273,24 +229,10 @@
       justify-content: center;
       gap: 6px;
     }
-    .pedal-btn small {
-      font-family: 'VT323', monospace;
-      font-size: 16px;
-      color: #8f9ba6;
-    }
-    .pedal-btn.gas.active, .pedal-btn.gas:active {
-      background: #c6f36b;
-      color: #0b0f14;
-      border-color: #d9ff8c;
-    }
+    .pedal-btn small { font-family: 'VT323', monospace; font-size: 16px; color: #8f9ba6; }
+    .pedal-btn.gas.active, .pedal-btn.gas:active { background: #c6f36b; color: #0b0f14; border-color: #d9ff8c; }
     .pedal-btn.gas.active small { color: #1f2b0d; }
-    .pedal-btn.shift:active, .pedal-btn.shift.active {
-      background: #3aa0ff;
-      color: #09111a;
-      border-color: #7cc4ff;
-    }
-
-    /* Tacômetro / Marcha no centro */
+    .pedal-btn.shift:active, .pedal-btn.shift.active { background: #3aa0ff; color: #09111a; border-color: #7cc4ff; }
     .dash-center {
       background: #0d1218;
       border: 2px solid #2b3440;
@@ -300,22 +242,10 @@
       flex-direction: column;
       justify-content: space-between;
     }
-    .dash-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-    }
-    .speed-val {
-      font-size: 30px;
-      line-height: 1;
-      color: #f4f7f7;
-    }
+    .dash-top { display: flex; justify-content: space-between; align-items: baseline; }
+    .speed-val { font-size: 30px; line-height: 1; color: #f4f7f7; }
     .speed-val small { font-size: 16px; color: #8f9ba6; }
-    .gear-box {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 16px;
-      color: #c6f36b;
-    }
+    .gear-box { font-family: 'Press Start 2P', monospace; font-size: 16px; color: #c6f36b; }
     .shift-light {
       width: 14px;
       height: 14px;
@@ -327,28 +257,9 @@
       vertical-align: middle;
     }
     .shift-light.on { background: #ff4545; box-shadow: 0 0 12px #ff4545; }
-
-    .rpm-bar-wrap {
-      height: 16px;
-      background: #171e26;
-      border: 1px solid #2b3440;
-      overflow: hidden;
-    }
-    .rpm-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #64ff64 0%, #ffd23f 72%, #ff4545 100%);
-      transition: width 0.04s linear;
-    }
-    .dash-meta {
-      display: flex;
-      justify-content: space-between;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 6px;
-      color: #8f9ba6;
-    }
-
-    /* Modal de Resultado */
+    .rpm-bar-wrap { height: 16px; background: #171e26; border: 1px solid #2b3440; overflow: hidden; }
+    .rpm-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #64ff64 0%, #ffd23f 72%, #ff4545 100%); }
+    .dash-meta { display: flex; justify-content: space-between; font-family: 'Press Start 2P', monospace; font-size: 6px; color: #8f9ba6; }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -369,37 +280,12 @@
       padding: 20px;
       text-align: center;
     }
-    .modal h2 {
-      margin: 0 0 14px;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 14px;
-      color: #c6f36b;
-    }
+    .modal h2 { margin: 0 0 14px; font-family: 'Press Start 2P', monospace; font-size: 14px; color: #c6f36b; }
     .modal h2.lose { color: #ff5555; }
-    .result-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 18px;
-      font-size: 22px;
-    }
-    .res-item {
-      background: #0b0f14;
-      border: 1px solid #2b3440;
-      padding: 8px;
-    }
-    .res-item small {
-      display: block;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 6px;
-      color: #8f9ba6;
-      margin-bottom: 4px;
-    }
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-    }
+    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; font-size: 22px; }
+    .res-item { background: #0b0f14; border: 1px solid #2b3440; padding: 8px; }
+    .res-item small { display: block; font-family: 'Press Start 2P', monospace; font-size: 6px; color: #8f9ba6; margin-bottom: 4px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: center; }
     .modal-actions button {
       background: #1b232e;
       color: #f0f4f4;
@@ -409,22 +295,16 @@
       font-size: 8px;
       cursor: pointer;
     }
-    .modal-actions button.primary {
-      background: #c6f36b;
-      color: #0b0f14;
-      border-color: #c6f36b;
-    }
+    .modal-actions button.primary { background: #c6f36b; color: #0b0f14; border-color: #c6f36b; }
   </style>
 </head>
 <body>
   <div class="stage">
-    <!-- HUD Superior -->
     <div class="hud-top">
       <button class="btn-back" id="btnBack">◄ GARAGEM</button>
-
       <div class="progress-wrap">
         <div class="progress-labels">
-          <span id="lblStart">0m</span>
+          <span>0m</span>
           <span id="lblTime">0.000s</span>
           <span id="lblEnd">402m</span>
         </div>
@@ -433,14 +313,12 @@
           <div class="prog-dot" id="progPlayer" style="left: 0%"></div>
         </div>
       </div>
-
       <div class="dist-toggle">
         <button class="dist-btn" data-dist="201">201m</button>
         <button class="dist-btn active" data-dist="402">402m</button>
       </div>
     </div>
 
-    <!-- Pista -->
     <div class="track-viewport" id="track">
       <div class="layer-skyline" id="layerSky"></div>
       <div class="layer-wall" id="layerWall"></div>
@@ -448,38 +326,25 @@
         <div class="road-shoulder top"></div>
         <div class="road-shoulder bot"></div>
       </div>
-
       <div class="marker-line" id="startLine"></div>
       <div class="marker-line" id="finishLine"></div>
-
-      <!-- Pinheirinho -->
-      <div class="tree" id="tree">
+      <div class="tree">
         <div class="bulb amber" id="b1"></div>
         <div class="bulb amber" id="b2"></div>
         <div class="bulb amber" id="b3"></div>
         <div class="bulb green" id="bGreen"></div>
         <div class="bulb red" id="bRed"></div>
       </div>
-
-      <div class="banner" id="banner">APERTE [W] PARA LARGAR</div>
-
+      <div class="banner" id="banner">CARREGANDO...</div>
       <div class="car" id="rivalCar"><img id="rivalImg" alt="Rival" /></div>
       <div class="car" id="playerCar"><img id="playerImg" alt="Seu carro" /></div>
     </div>
 
-    <!-- Controles Inferiores -->
     <div class="hud-bottom">
       <div class="ctrl-group">
-        <button class="pedal-btn" id="btnDown">
-          <span>SHIFT -</span>
-          <small>[S]</small>
-        </button>
-        <button class="pedal-btn shift" id="btnUp">
-          <span>SHIFT +</span>
-          <small>[ESPACO]</small>
-        </button>
+        <button class="pedal-btn" id="btnDown"><span>SHIFT -</span><small>[S]</small></button>
+        <button class="pedal-btn shift" id="btnUp"><span>SHIFT +</span><small>[ESPACO]</small></button>
       </div>
-
       <div class="dash-center">
         <div class="dash-top">
           <div class="speed-val"><span id="valSpeed">0</span> <small>KM/H</small></div>
@@ -494,17 +359,12 @@
           <span id="valRpm">900 RPM</span>
         </div>
       </div>
-
       <div class="ctrl-group">
-        <button class="pedal-btn gas" id="btnGas">
-          <span>GAS</span>
-          <small>[W]</small>
-        </button>
+        <button class="pedal-btn gas" id="btnGas"><span>GAS</span><small>[W]</small></button>
       </div>
     </div>
   </div>
 
-  <!-- Resultado -->
   <div class="modal-backdrop" id="resultBackdrop">
     <div class="modal">
       <h2 id="resTitle">VITORIA!</h2>
@@ -522,41 +382,242 @@
   </div>
 
   <script type="module">
-    import { CARS } from './data/cars.js';
-
-    const params = new URLSearchParams(window.location.search);
-    const carId = params.get('car');
-    const playerCar = CARS.find((c) => c.id === carId) || CARS[0];
-
-    // Escolhe um rival da mesma faixa de potência
-    const candidates = CARS.filter((c) => c.id !== playerCar.id);
-    candidates.sort((a, b) => Math.abs(a.power - playerCar.power) - Math.abs(b.power - playerCar.power));
-    const rivalCar = candidates[0] || CARS[1];
-
-    // Elementos
-    const layerSky = document.getElementById('layerSky');
-    const layerWall = document.getElementById('layerWall');
-    const layerRoad = document.getElementById('layerRoad');
-    const startLine = document.getElementById('startLine');
-    const finishLine = document.getElementById('finishLine');
-    const playerEl = document.getElementById('playerCar');
-    const rivalEl = document.getElementById('rivalCar');
+    const btnBack = document.getElementById('btnBack');
+    const resGarage = document.getElementById('resGarage');
     const banner = document.getElementById('banner');
-    const rpmFill = document.getElementById('rpmFill');
-    const shiftLight = document.getElementById('shiftLight');
-    const valSpeed = document.getElementById('valSpeed');
-    const valGear = document.getElementById('valGear');
-    const valRpm = document.getElementById('valRpm');
-    const lblTime = document.getElementById('lblTime');
-    const lblEnd = document.getElementById('lblEnd');
-    const progPlayer = document.getElementById('progPlayer');
-    const progRival = document.getElementById('progRival');
 
-    document.getElementById('playerImg').src = playerCar.sprite;
-    document.getElementById('rivalImg').src = rivalCar.sprite;
-    document.getElementById('valCarName').textContent = playerCar.name;
+    // Voltar para a garagem sempre funciona (mesmo se algo falhar)
+    btnBack.addEventListener('click', () => { window.location.href = 'index.html'; });
+    resGarage.addEventListener('click', () => { window.location.href = 'index.html'; });
 
-    // Estado da corrida
-    let trackLength = 402;
-    let state = 'idle'; // idle | staging | racing | finished
-    let gas
+    const FALLBACK_CARS = [
+      { id: 'gol-g3', name: 'VW Gol G3 1.8', power: 99, torque: 15.5, redline: 6000, drivetrain: 'FWD', sprite: 'assets/cars/gol-g3.webp' },
+      { id: 'uno', name: 'Fiat Uno Turbo 1.4', power: 118, torque: 17.5, redline: 6500, drivetrain: 'FWD', sprite: 'assets/cars/uno.webp' }
+    ];
+
+    async function init() {
+      let CARS = FALLBACK_CARS;
+      try {
+        const mod = await import('./data/cars.js');
+        if (mod && Array.isArray(mod.CARS) && mod.CARS.length > 0) {
+          CARS = mod.CARS;
+        }
+      } catch (err) {
+        console.warn('Usando lista reserva:', err);
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const carId = params.get('car');
+      const playerCar = CARS.find((c) => c.id === carId) || CARS[0];
+
+      const candidates = CARS.filter((c) => c.id !== playerCar.id);
+      candidates.sort((a, b) => Math.abs(a.power - playerCar.power) - Math.abs(b.power - playerCar.power));
+      const rivalCar = candidates[0] || CARS[1] || CARS[0];
+
+      const layerSky = document.getElementById('layerSky');
+      const layerWall = document.getElementById('layerWall');
+      const layerRoad = document.getElementById('layerRoad');
+      const startLine = document.getElementById('startLine');
+      const finishLine = document.getElementById('finishLine');
+      const rivalEl = document.getElementById('rivalCar');
+      const rpmFill = document.getElementById('rpmFill');
+      const shiftLight = document.getElementById('shiftLight');
+      const valSpeed = document.getElementById('valSpeed');
+      const valGear = document.getElementById('valGear');
+      const valRpm = document.getElementById('valRpm');
+      const lblTime = document.getElementById('lblTime');
+      const lblEnd = document.getElementById('lblEnd');
+      const progPlayer = document.getElementById('progPlayer');
+      const progRival = document.getElementById('progRival');
+
+      document.getElementById('playerImg').src = playerCar.sprite;
+      document.getElementById('rivalImg').src = rivalCar.sprite;
+      document.getElementById('valCarName').textContent = playerCar.name;
+
+      let trackLength = 402;
+      let state = 'staging';
+      let gasDown = false;
+      let gear = 1;
+      let rpm = 900;
+      let speed = 0;
+      let dist = 0;
+      let rSpeed = 0;
+      let rDist = 0;
+      let rGear = 1;
+      let rRpm = 900;
+      let raceStartTime = 0;
+      let greenTime = 0;
+      let reactionTime = null;
+      let lastTs = 0;
+      let playerFinish = null;
+      let rivalFinish = null;
+      let stageTimers = [];
+
+      const GEARS = [0, 3.6, 2.25, 1.55, 1.18, 0.94, 0.78];
+      const PX_PER_METER = 18;
+      const redline = playerCar.redline || 6800;
+      const gripBonus = playerCar.drivetrain === 'AWD' ? 1.18 : (playerCar.drivetrain === 'RWD' ? 1.06 : 0.96);
+
+      function clearStageTimers() {
+        stageTimers.forEach((t) => clearTimeout(t));
+        stageTimers = [];
+      }
+
+      function setBulbs(b1, b2, b3, g, r) {
+        document.getElementById('b1').classList.toggle('on', b1);
+        document.getElementById('b2').classList.toggle('on', b2);
+        document.getElementById('b3').classList.toggle('on', b3);
+        document.getElementById('bGreen').classList.toggle('on', g);
+        document.getElementById('bRed').classList.toggle('on', r);
+      }
+
+      function resetRace() {
+        clearStageTimers();
+        state = 'staging';
+        gear = 1; rpm = 900; speed = 0; dist = 0;
+        rGear = 1; rRpm = 900; rSpeed = 0; rDist = 0;
+        reactionTime = null; playerFinish = null; rivalFinish = null;
+        document.getElementById('resultBackdrop').classList.remove('open');
+        banner.classList.remove('red');
+        banner.textContent = 'PREPARE...';
+        lblEnd.textContent = `${trackLength}m`;
+        lblTime.textContent = '0.000s';
+        setBulbs(false, false, false, false, false);
+
+        stageTimers.push(setTimeout(() => setBulbs(true, false, false, false, false), 600));
+        stageTimers.push(setTimeout(() => setBulbs(true, true, false, false, false), 1150));
+        stageTimers.push(setTimeout(() => setBulbs(true, true, true, false, false), 1700));
+        stageTimers.push(setTimeout(() => {
+          if (state !== 'staging') return;
+          setBulbs(false, false, false, true, false);
+          state = 'racing';
+          greenTime = performance.now();
+          raceStartTime = greenTime;
+          banner.textContent = 'GO!';
+          setTimeout(() => { if (state === 'racing') banner.textContent = ''; }, 650);
+        }, 2250));
+      }
+
+      function finishModal(title, isWin) {
+        document.getElementById('resTitle').textContent = title;
+        document.getElementById('resTitle').className = isWin ? '' : 'lose';
+        document.getElementById('resPlayerTime').textContent = playerFinish !== null ? `${playerFinish.toFixed(3)}s` : 'DQ';
+        document.getElementById('resRivalTime').textContent = rivalFinish !== null ? `${rivalFinish.toFixed(3)}s` : '---';
+        document.getElementById('resRt').textContent = reactionTime !== null ? `${reactionTime.toFixed(3)}s` : '---';
+        document.getElementById('resTrap').textContent = `${Math.round(speed * 3.6)} km/h`;
+        document.getElementById('resultBackdrop').classList.add('open');
+      }
+
+      function shiftUp() {
+        if (gear < 5) { gear++; rpm = Math.max(1800, rpm * 0.66); }
+      }
+      function shiftDown() {
+        if (gear > 1) { gear--; rpm = Math.min(redline, rpm * 1.32); }
+      }
+
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        if (state === 'staging') {
+          rpm = gasDown ? Math.min(redline - 150, rpm + 6500 * dt) : Math.max(900, rpm - 4500 * dt);
+        }
+
+        if (state === 'racing') {
+          const elapsed = (ts - raceStartTime) / 1000;
+          lblTime.textContent = `${elapsed.toFixed(3)}s`;
+          if (gasDown && reactionTime === null) reactionTime = Math.max(0, (ts - greenTime) / 1000);
+
+          const powerFactor = (playerCar.power / 100) * gripBonus;
+          const rpmRatio = rpm / redline;
+          const torqueCurve = Math.sin(Math.min(1, rpmRatio) * Math.PI * 0.92);
+          const gearMult = GEARS[gear];
+
+          if (gasDown) {
+            const accel = powerFactor * gearMult * (1.8 + torqueCurve * 2.4) * (rpm >= redline ? 0.15 : 1);
+            speed += accel * dt;
+            rpm += (2600 + gearMult * 1550) * (rpm >= redline ? 0.05 : 1) * dt;
+          } else {
+            speed = Math.max(0, speed - 3.2 * dt);
+            rpm = Math.max(900, rpm - 3800 * dt);
+          }
+
+          speed = Math.max(0, speed - (speed * speed) * 0.0011 * dt);
+          rpm = Math.min(redline, Math.max(900, rpm));
+          dist += speed * dt;
+
+          const rPower = ((rivalCar.power / 100) * 1.01) * 0.95;
+          const rRedline = rivalCar.redline || 6800;
+          rSpeed += rPower * GEARS[rGear] * 3.1 * dt;
+          rSpeed = Math.max(0, rSpeed - (rSpeed * rSpeed) * 0.0011 * dt);
+          rRpm += (2400 + GEARS[rGear] * 1500) * dt;
+          if (rRpm > rRedline * 0.93 && rGear < 5) { rGear++; rRpm *= 0.67; }
+          rDist += rSpeed * dt;
+
+          if (playerFinish === null && dist >= trackLength) playerFinish = elapsed;
+          if (rivalFinish === null && rDist >= trackLength) rivalFinish = elapsed;
+
+          if (playerFinish !== null) {
+            state = 'finished';
+            if (rivalFinish === null) rivalFinish = playerFinish + Math.max(0.05, (trackLength - rDist) / Math.max(10, rSpeed));
+            finishModal(playerFinish <= rivalFinish ? 'VITORIA!' : 'DERROTA!', playerFinish <= rivalFinish);
+          }
+        }
+
+        const px = dist * PX_PER_METER;
+        layerSky.style.backgroundPosition = `${-px * 0.08}px 0`;
+        layerWall.style.backgroundPosition = `${-px * 0.45}px 0`;
+        layerRoad.style.backgroundPosition = `${-px}px 46%`;
+        startLine.style.left = `${(16 * window.innerWidth / 100) - px + 140}px`;
+        finishLine.style.left = `${(trackLength - dist) * PX_PER_METER + (window.innerWidth * 0.25)}px`;
+        rivalEl.style.transform = `translateX(${(rDist - dist) * 14}px)`;
+        progPlayer.style.left = `${Math.min(100, (dist / trackLength) * 100)}%`;
+        progRival.style.left = `${Math.min(100, (rDist / trackLength) * 100)}%`;
+        valSpeed.textContent = Math.round(speed * 3.6);
+        valGear.textContent = gear;
+        valRpm.textContent = `${Math.round(rpm)} RPM`;
+        rpmFill.style.width = `${Math.min(100, (rpm / redline) * 100)}%`;
+        shiftLight.classList.toggle('on', rpm > redline * 0.89);
+
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        const key = e.key.toLowerCase();
+        if (key === 'w') { gasDown = true; document.getElementById('btnGas').classList.add('active'); }
+        else if (e.code === 'Space') { e.preventDefault(); shiftUp(); document.getElementById('btnUp').classList.add('active'); }
+        else if (key === 's') shiftDown();
+      });
+      window.addEventListener('keyup', (e) => {
+        const key = e.key.toLowerCase();
+        if (key === 'w') { gasDown = false; document.getElementById('btnGas').classList.remove('active'); }
+        else if (e.code === 'Space') document.getElementById('btnUp').classList.remove('active');
+      });
+
+      const btnGas = document.getElementById('btnGas');
+      btnGas.addEventListener('pointerdown', (e) => { e.preventDefault(); gasDown = true; btnGas.classList.add('active'); });
+      window.addEventListener('pointerup', () => { gasDown = false; btnGas.classList.remove('active'); });
+      document.getElementById('btnUp').addEventListener('pointerdown', (e) => { e.preventDefault(); shiftUp(); });
+      document.getElementById('btnDown').addEventListener('pointerdown', (e) => { e.preventDefault(); shiftDown(); });
+
+      document.querySelectorAll('.dist-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.dist-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          trackLength = Number(btn.dataset.dist);
+          resetRace();
+        });
+      });
+
+      document.getElementById('resRetry').addEventListener('click', () => resetRace());
+
+      resetRace();
+      requestAnimationFrame(loop);
+    }
+
+    init();
+  </script>
+</body>
+</html>
