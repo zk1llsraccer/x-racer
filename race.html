@@ -153,7 +153,6 @@
       pointer-events: none;
     }
 
-    /* Pinheirinho agora se move junto com a linha de largada */
     .tree {
       position: absolute;
       top: 20%;
@@ -342,7 +341,7 @@
         <div class="bulb green" id="bGreen"></div>
         <div class="bulb red" id="bRed"></div>
       </div>
-      <div class="banner" id="banner">CARREGANDO...</div>
+      <div class="banner" id="banner">APERTE [W] PARA LARGAR</div>
       <div class="car" id="rivalCar"><img id="rivalImg" alt="Rival" /></div>
       <div class="car" id="playerCar"><img id="playerImg" alt="Seu carro" /></div>
     </div>
@@ -394,7 +393,7 @@
     // Relação padrão (pronta para ler car.gears / car.finalDrive da Oficina depois)
     const DEFAULT_GEARS = [0, 3.45, 2.05, 1.38, 1.03, 0.82];
     const DEFAULT_FINAL = 3.90;
-    const WHEEL_CIRCUMFERENCE = 1.92; // metros por volta do pneu
+    const WHEEL_CIRCUMFERENCE = 1.92;
 
     const FALLBACK_CARS = [
       { id: 'gol-g3', name: 'VW Gol G3 1.8', power: 99, torque: 15.5, redline: 6200, drivetrain: 'FWD', sprite: 'assets/cars/gol-g3.webp' },
@@ -420,7 +419,6 @@
       candidates.sort((a, b) => Math.abs(a.power - playerCar.power) - Math.abs(b.power - playerCar.power));
       const rivalCar = candidates[0] || CARS[1] || CARS[0];
 
-      // Lê relação da oficina se existir, senão usa a padrão
       const pGears = playerCar.gears || DEFAULT_GEARS;
       const pFinal = playerCar.finalDrive || DEFAULT_FINAL;
       const rGears = rivalCar.gears || DEFAULT_GEARS;
@@ -449,12 +447,12 @@
       document.getElementById('valCarName').textContent = playerCar.name;
 
       let trackLength = 402;
-      let state = 'staging';
+      let state = 'idle'; // idle | staging | racing | finished
       let gasDown = false;
       let gear = 1;
       let rpm = 900;
-      let speed = 0; // m/s
-      let dist = 0;  // m
+      let speed = 0;
+      let dist = 0;
       let rSpeed = 0;
       let rDist = 0;
       let rGear = 1;
@@ -491,22 +489,13 @@
         document.getElementById('bRed').classList.toggle('on', r);
       }
 
-      function resetRace() {
-        clearStageTimers();
+      function startCountdown() {
+        if (state !== 'idle') return;
         state = 'staging';
-        gear = 1; rpm = 900; speed = 0; dist = 0;
-        rGear = 1; rRpm = 900; rSpeed = 0; rDist = 0;
-        reactionTime = null; playerFinish = null; rivalFinish = null;
-        document.getElementById('resultBackdrop').classList.remove('open');
-        banner.classList.remove('red');
         banner.textContent = 'PREPARE...';
-        lblEnd.textContent = `${trackLength}m`;
-        lblTime.textContent = '0.000s';
-        setBulbs(false, false, false, false, false);
-
-        stageTimers.push(setTimeout(() => setBulbs(true, false, false, false, false), 600));
-        stageTimers.push(setTimeout(() => setBulbs(true, true, false, false, false), 1150));
-        stageTimers.push(setTimeout(() => setBulbs(true, true, true, false, false), 1700));
+        stageTimers.push(setTimeout(() => setBulbs(true, false, false, false, false), 500));
+        stageTimers.push(setTimeout(() => setBulbs(true, true, false, false, false), 1000));
+        stageTimers.push(setTimeout(() => setBulbs(true, true, true, false, false), 1500));
         stageTimers.push(setTimeout(() => {
           if (state !== 'staging') return;
           setBulbs(false, false, false, true, false);
@@ -515,7 +504,21 @@
           raceStartTime = greenTime;
           banner.textContent = 'GO!';
           setTimeout(() => { if (state === 'racing') banner.textContent = ''; }, 650);
-        }, 2250));
+        }, 2000));
+      }
+
+      function resetRace() {
+        clearStageTimers();
+        state = 'idle';
+        gear = 1; rpm = 900; speed = 0; dist = 0;
+        rGear = 1; rRpm = 900; rSpeed = 0; rDist = 0;
+        reactionTime = null; playerFinish = null; rivalFinish = null;
+        document.getElementById('resultBackdrop').classList.remove('open');
+        banner.classList.remove('red');
+        banner.textContent = 'APERTE [W] PARA LARGAR';
+        lblEnd.textContent = `${trackLength}m`;
+        lblTime.textContent = '0.000s';
+        setBulbs(false, false, false, false, false);
       }
 
       function finishModal(title, isWin) {
@@ -549,11 +552,9 @@
           lblTime.textContent = `${elapsed.toFixed(3)}s`;
           if (gasDown && reactionTime === null) reactionTime = Math.max(0, (ts - greenTime) / 1000);
 
-          // RPM real ligado à velocidade da roda e à marcha engatada
           const wheelRpm = calcRpmFromSpeed(speed, gear, pGears, pFinal);
           rpm = Math.max(950, Math.min(pRedline, wheelRpm));
 
-          // Curva de torque simplificada: forte no meio/alto, fraca se trocar marcha muito cedo
           const rpmNorm = rpm / pRedline;
           const torqueEff = 0.25 + 0.75 * Math.sin(Math.min(1, rpmNorm) * Math.PI * 0.92);
           const ratio = pGears[gear] * pFinal;
@@ -565,11 +566,9 @@
             speed = Math.max(0, speed - 3.0 * dt);
           }
 
-          // Resistência do ar
           speed = Math.max(0, speed - (speed * speed) * 0.00095 * dt);
           dist += speed * dt;
 
-          // IA do rival usando a mesma física real
           const rWheelRpm = calcRpmFromSpeed(rSpeed, rGear, rGears, rFinal);
           rRpm = Math.max(950, Math.min(rRedline, rWheelRpm));
           const rTorqueEff = 0.28 + 0.72 * Math.sin(Math.min(1, rRpm / rRedline) * Math.PI * 0.92);
@@ -590,7 +589,6 @@
           }
         }
 
-        // Parallax e posição da largada/chegada/Pinheirinho em relação ao palco
         const stageW = trackEl.clientWidth || 1280;
         const px = dist * PX_PER_METER;
         const startX = stageW * 0.34 - px;
@@ -600,7 +598,7 @@
         layerRoad.style.backgroundPosition = `${-px}px 46%`;
 
         startLine.style.left = `${startX}px`;
-        treeEl.style.left = `${startX + 18}px`; // Pinheirinho vai embora junto com a largada!
+        treeEl.style.left = `${startX + 18}px`;
         finishLine.style.left = `${startX + trackLength * PX_PER_METER}px`;
 
         rivalEl.style.transform = `translateX(${(rDist - dist) * 14}px)`;
@@ -619,18 +617,35 @@
       window.addEventListener('keydown', (e) => {
         if (e.repeat) return;
         const key = e.key.toLowerCase();
-        if (key === 'w') { gasDown = true; document.getElementById('btnGas').classList.add('active'); }
-        else if (e.code === 'Space') { e.preventDefault(); shiftUp(); document.getElementById('btnUp').classList.add('active'); }
-        else if (key === 's') shiftDown();
+        if (key === 'w') {
+          gasDown = true;
+          document.getElementById('btnGas').classList.add('active');
+          startCountdown();
+        } else if (e.code === 'Space') {
+          e.preventDefault();
+          shiftUp();
+          document.getElementById('btnUp').classList.add('active');
+        } else if (key === 's') {
+          shiftDown();
+        }
       });
       window.addEventListener('keyup', (e) => {
         const key = e.key.toLowerCase();
-        if (key === 'w') { gasDown = false; document.getElementById('btnGas').classList.remove('active'); }
-        else if (e.code === 'Space') document.getElementById('btnUp').classList.remove('active');
+        if (key === 'w') {
+          gasDown = false;
+          document.getElementById('btnGas').classList.remove('active');
+        } else if (e.code === 'Space') {
+          document.getElementById('btnUp').classList.remove('active');
+        }
       });
 
       const btnGas = document.getElementById('btnGas');
-      btnGas.addEventListener('pointerdown', (e) => { e.preventDefault(); gasDown = true; btnGas.classList.add('active'); });
+      btnGas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        gasDown = true;
+        btnGas.classList.add('active');
+        startCountdown();
+      });
       window.addEventListener('pointerup', () => { gasDown = false; btnGas.classList.remove('active'); });
       document.getElementById('btnUp').addEventListener('pointerdown', (e) => { e.preventDefault(); shiftUp(); });
       document.getElementById('btnDown').addEventListener('pointerdown', (e) => { e.preventDefault(); shiftDown(); });
