@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0d1218" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <title>X RACER — Pista de Arrancada</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      background: #07090c;
+      color: #f0f4f4;
+      font-family: 'VT323', monospace;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      max-width: 1280px;
+      aspect-ratio: 16 / 9;
+      background: #0b1017;
+      border: 2px solid #232b34;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HUD Superior */
+    .hud-top {
+      height: 44px;
+      background: rgba(8, 10, 13, 0.95);
+      border-bottom: 2px solid #2b3440;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 0 12px;
+      z-index: 10;
+    }
+    .btn-back {
+      background: #141a21;
+      color: #c6f36b;
+      border: 1px solid #3c4b59;
+      padding: 6px 10px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      cursor: pointer;
+    }
+    .btn-back:hover { border-color: #c6f36b; }
+
+    /* Barra de progresso da pista */
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 6px;
+      color: #8f9ba6;
+    }
+    .progress-bar {
+      position: relative;
+      height: 10px;
+      background: #151b23;
+      border: 1px solid #2b3440;
+    }
+    .prog-dot {
+      position: absolute;
+      top: 50%;
+      width: 10px;
+      height: 6px;
+      transform: translate(-50%, -50%);
+    }
+    #progPlayer { background: #c6f36b; z-index: 2; }
+    #progRival  { background: #ff5555; z-index: 1; }
+
+    .dist-toggle {
+      display: flex;
+      gap: 4px;
+    }
+    .dist-btn {
+      background: #141a21;
+      color: #8f9ba6;
+      border: 1px solid #2b3440;
+      padding: 5px 8px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      cursor: pointer;
+    }
+    .dist-btn.active {
+      background: #c6f36b;
+      color: #0b0f14;
+      border-color: #c6f36b;
+    }
+
+    /* Cenário da Pista em Parallax */
+    .track-viewport {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background: linear-gradient(180deg, #090e1a 0%, #152136 52%, #1d283a 100%);
+    }
+
+    /* Horizonte / Cidade distante (lento) */
+    .layer-skyline {
+      position: absolute;
+      top: 12%;
+      left: 0;
+      width: 200%;
+      height: 32%;
+      background-image:
+        linear-gradient(90deg, transparent 0 40px, #0d1522 40px 90px, transparent 90px 130px, #111b2b 130px 210px, transparent 210px 260px),
+        linear-gradient(180deg, transparent 0 20%, #0b111c 20% 100%);
+      background-size: 260px 100%;
+      background-repeat: repeat-x;
+      opacity: 0.9;
+    }
+
+    /* Muro e postes (médio) */
+    .layer-wall {
+      position: absolute;
+      top: 40%;
+      left: 0;
+      width: 200%;
+      height: 16%;
+      background-color: #1f2730;
+      background-image:
+        repeating-linear-gradient(90deg, #2b3540 0 8px, transparent 8px 180px),
+        linear-gradient(180deg, #c6f36b 0 4px, transparent 4px 100%);
+      border-top: 2px solid #3c4b59;
+      border-bottom: 3px solid #12171e;
+    }
+
+    /* Asfalto (rápido) */
+    .layer-road {
+      position: absolute;
+      top: 56%;
+      left: 0;
+      width: 200%;
+      height: 44%;
+      background-color: #25282e;
+      background-image:
+        repeating-linear-gradient(90deg, #e5c64b 0 42px, transparent 42px 96px);
+      background-size: 96px 4px;
+      background-position: 0 46%;
+      background-repeat: repeat-x;
+    }
+    .road-shoulder {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: repeating-linear-gradient(90deg, #d94141 0 32px, #e6e8ec 32px 64px);
+    }
+    .road-shoulder.top { top: 0; }
+    .road-shoulder.bot { bottom: 0; }
+
+    /* Faixas de largada / chegada que passam conforme os metros */
+    .marker-line {
+      position: absolute;
+      top: 56%;
+      height: 44%;
+      width: 14px;
+      background: repeating-linear-gradient(180deg, #fff 0 12px, #111 12px 24px);
+      opacity: 0.9;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Pinheirinho (Semáforo de Arrancada) */
+    .tree {
+      position: absolute;
+      left: 34%;
+      top: 20%;
+      background: #101419;
+      border: 2px solid #3c4b59;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 6;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.8);
+    }
+    .bulb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #232830;
+      border: 1px solid #000;
+    }
+    .bulb.amber.on { background: #ffc83d; box-shadow: 0 0 14px #ffc83d; }
+    .bulb.green.on { background: #64ff64; box-shadow: 0 0 18px #64ff64; }
+    .bulb.red.on   { background: #ff4545; box-shadow: 0 0 18px #ff4545; }
+
+    /* Carros na pista */
+    .car {
+      position: absolute;
+      left: 16%;
+      width: 24%;
+      z-index: 4;
+      filter: drop-shadow(0 6px 5px rgba(0,0,0,0.85));
+      transform-origin: bottom center;
+    }
+    .car img {
+      width: 100%;
+      height: auto;
+      display: block;
+      image-rendering: pixelated;
+    }
+    #rivalCar  { bottom: 27%; opacity: 0.95; z-index: 3; }
+    #playerCar { bottom: 6%;  z-index: 4; }
+
+    /* Banner central (READY / GO / FALSE START) */
+    .banner {
+      position: absolute;
+      left: 50%;
+      top: 34%;
+      transform: translate(-50%, -50%);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 20px;
+      color: #c6f36b;
+      text-shadow: 0 4px 0 #000;
+      z-index: 7;
+      pointer-events: none;
+      text-align: center;
+    }
+    .banner.red { color: #ff4f4f; }
+
+    /* Painel inferior de controles */
+    .hud-bottom {
+      height: 108px;
+      background: linear-gradient(180deg, #161c24 0%, #090c10 100%);
+      border-top: 2px solid #2b3440;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      z-index: 10;
+    }
+
+    .ctrl-group {
+      display: flex;
+      gap: 8px;
+      height: 100%;
+    }
+    .pedal-btn {
+      flex: 1;
+      background: #141a21;
+      color: #f0f4f4;
+      border: 2px solid #3c4b59;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .pedal-btn small {
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+      color: #8f9ba6;
+    }
+    .pedal-btn.gas.active, .pedal-btn.gas:active {
+      background: #c6f36b;
+      color: #0b0f14;
+      border-color: #d9ff8c;
+    }
+    .pedal-btn.gas.active small { color: #1f2b0d; }
+    .pedal-btn.shift:active, .pedal-btn.shift.active {
+      background: #3aa0ff;
+      color: #09111a;
+      border-color: #7cc4ff;
+    }
+
+    /* Tacômetro / Marcha no centro */
+    .dash-center {
+      background: #0d1218;
+      border: 2px solid #2b3440;
+      height: 100%;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .dash-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .speed-val {
+      font-size: 30px;
+      line-height: 1;
+      color: #f4f7f7;
+    }
+    .speed-val small { font-size: 16px; color: #8f9ba6; }
+    .gear-box {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 16px;
+      color: #c6f36b;
+    }
+    .shift-light {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #232830;
+      border: 1px solid #000;
+      display: inline-block;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .shift-light.on { background: #ff4545; box-shadow: 0 0 12px #ff4545; }
+
+    .rpm-bar-wrap {
+      height: 16px;
+      background: #171e26;
+      border: 1px solid #2b3440;
+      overflow: hidden;
+    }
+    .rpm-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #64ff64 0%, #ffd23f 72%, #ff4545 100%);
+      transition: width 0.04s linear;
+    }
+    .dash-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 6px;
+      color: #8f9ba6;
+    }
+
+    /* Modal de Resultado */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #12171e;
+      border: 2px solid #c6f36b;
+      box-shadow: 0 0 0 3px #090c10;
+      max-width: 420px;
+      width: 100%;
+      padding: 20px;
+      text-align: center;
+    }
+    .modal h2 {
+      margin: 0 0 14px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 14px;
+      color: #c6f36b;
+    }
+    .modal h2.lose { color: #ff5555; }
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-size: 22px;
+    }
+    .res-item {
+      background: #0b0f14;
+      border: 1px solid #2b3440;
+      padding: 8px;
+    }
+    .res-item small {
+      display: block;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 6px;
+      color: #8f9ba6;
+      margin-bottom: 4px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .modal-actions button {
+      background: #1b232e;
+      color: #f0f4f4;
+      border: 2px solid #455666;
+      padding: 10px 14px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      cursor: pointer;
+    }
+    .modal-actions button.primary {
+      background: #c6f36b;
+      color: #0b0f14;
+      border-color: #c6f36b;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <!-- HUD Superior -->
+    <div class="hud-top">
+      <button class="btn-back" id="btnBack">◄ GARAGEM</button>
+
+      <div class="progress-wrap">
+        <div class="progress-labels">
+          <span id="lblStart">0m</span>
+          <span id="lblTime">0.000s</span>
+          <span id="lblEnd">402m</span>
+        </div>
+        <div class="progress-bar">
+          <div class="prog-dot" id="progRival" style="left: 0%"></div>
+          <div class="prog-dot" id="progPlayer" style="left: 0%"></div>
+        </div>
+      </div>
+
+      <div class="dist-toggle">
+        <button class="dist-btn" data-dist="201">201m</button>
+        <button class="dist-btn active" data-dist="402">402m</button>
+      </div>
+    </div>
+
+    <!-- Pista -->
+    <div class="track-viewport" id="track">
+      <div class="layer-skyline" id="layerSky"></div>
+      <div class="layer-wall" id="layerWall"></div>
+      <div class="layer-road" id="layerRoad">
+        <div class="road-shoulder top"></div>
+        <div class="road-shoulder bot"></div>
+      </div>
+
+      <div class="marker-line" id="startLine"></div>
+      <div class="marker-line" id="finishLine"></div>
+
+      <!-- Pinheirinho -->
+      <div class="tree" id="tree">
+        <div class="bulb amber" id="b1"></div>
+        <div class="bulb amber" id="b2"></div>
+        <div class="bulb amber" id="b3"></div>
+        <div class="bulb green" id="bGreen"></div>
+        <div class="bulb red" id="bRed"></div>
+      </div>
+
+      <div class="banner" id="banner">APERTE [W] PARA LARGAR</div>
+
+      <div class="car" id="rivalCar"><img id="rivalImg" alt="Rival" /></div>
+      <div class="car" id="playerCar"><img id="playerImg" alt="Seu carro" /></div>
+    </div>
+
+    <!-- Controles Inferiores -->
+    <div class="hud-bottom">
+      <div class="ctrl-group">
+        <button class="pedal-btn" id="btnDown">
+          <span>SHIFT -</span>
+          <small>[S]</small>
+        </button>
+        <button class="pedal-btn shift" id="btnUp">
+          <span>SHIFT +</span>
+          <small>[ESPACO]</small>
+        </button>
+      </div>
+
+      <div class="dash-center">
+        <div class="dash-top">
+          <div class="speed-val"><span id="valSpeed">0</span> <small>KM/H</small></div>
+          <div>
+            <span class="gear-box" id="valGear">1</span>
+            <span class="shift-light" id="shiftLight"></span>
+          </div>
+        </div>
+        <div class="rpm-bar-wrap"><div class="rpm-fill" id="rpmFill"></div></div>
+        <div class="dash-meta">
+          <span id="valCarName">CARRO</span>
+          <span id="valRpm">900 RPM</span>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <button class="pedal-btn gas" id="btnGas">
+          <span>GAS</span>
+          <small>[W]</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resultado -->
+  <div class="modal-backdrop" id="resultBackdrop">
+    <div class="modal">
+      <h2 id="resTitle">VITORIA!</h2>
+      <div class="result-grid">
+        <div class="res-item"><small>SEU TEMPO</small><span id="resPlayerTime">0.000s</span></div>
+        <div class="res-item"><small>RIVAL</small><span id="resRivalTime">0.000s</span></div>
+        <div class="res-item"><small>REACAO (RT)</small><span id="resRt">0.000s</span></div>
+        <div class="res-item"><small>VELOCIDADE</small><span id="resTrap">0 km/h</span></div>
+      </div>
+      <div class="modal-actions">
+        <button id="resGarage">GARAGEM</button>
+        <button class="primary" id="resRetry">CORRER DE NOVO</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { CARS } from './data/cars.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const carId = params.get('car');
+    const playerCar = CARS.find((c) => c.id === carId) || CARS[0];
+
+    // Escolhe um rival da mesma faixa de potência
+    const candidates = CARS.filter((c) => c.id !== playerCar.id);
+    candidates.sort((a, b) => Math.abs(a.power - playerCar.power) - Math.abs(b.power - playerCar.power));
+    const rivalCar = candidates[0] || CARS[1];
+
+    // Elementos
+    const layerSky = document.getElementById('layerSky');
+    const layerWall = document.getElementById('layerWall');
+    const layerRoad = document.getElementById('layerRoad');
+    const startLine = document.getElementById('startLine');
+    const finishLine = document.getElementById('finishLine');
+    const playerEl = document.getElementById('playerCar');
+    const rivalEl = document.getElementById('rivalCar');
+    const banner = document.getElementById('banner');
+    const rpmFill = document.getElementById('rpmFill');
+    const shiftLight = document.getElementById('shiftLight');
+    const valSpeed = document.getElementById('valSpeed');
+    const valGear = document.getElementById('valGear');
+    const valRpm = document.getElementById('valRpm');
+    const lblTime = document.getElementById('lblTime');
+    const lblEnd = document.getElementById('lblEnd');
+    const progPlayer = document.getElementById('progPlayer');
+    const progRival = document.getElementById('progRival');
+
+    document.getElementById('playerImg').src = playerCar.sprite;
+    document.getElementById('rivalImg').src = rivalCar.sprite;
+    document.getElementById('valCarName').textContent = playerCar.name;
+
+    // Estado da corrida
+    let trackLength = 402;
+    let state = 'idle'; // idle | staging | racing | finished
+    let gas
