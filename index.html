@@ -38,13 +38,14 @@
       overflow: hidden;
     }
 
-    /* Carro real (.webp) assentado no dinamômetro */
+    /* Carro ancorado pela BASE (bottom) para todos os 17 carros assentarem na mesma linha */
     .car-layer {
       position: absolute;
       left: 50%;
-      top: 68%;
+      bottom: 23%;
       width: 39%;
-      transform: translate(-50%, -50%);
+      transform: translateX(-50%);
+      transform-origin: bottom center;
       pointer-events: none;
       z-index: 2;
       filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.8));
@@ -57,7 +58,7 @@
       image-rendering: pixelated;
     }
 
-    /* Apenas a caixinha de texto pixelada é clicável (sem caixa verde grande) */
+    /* Apenas a caixinha de texto pixelada é clicável */
     .hotspot {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -81,7 +82,7 @@
       transform: translate(-50%, -50%) scale(1.05);
     }
 
-    /* Posição exata de cada etiqueta clicável na garagem */
+    /* Posição de cada etiqueta clicável na garagem */
     #hs-tuning  { left: 7%;  top: 62%; }
     #hs-lounge  { left: 24%; top: 57%; }
     #hs-lift    { left: 63%; top: 61%; }
@@ -298,26 +299,26 @@
     const modalTitle = document.getElementById('modalTitle');
     const modalDesc = document.getElementById('modalDesc');
 
-    // Ajuste fino individual de posição vertical (y) e escala (s) por carro.
-    // Valores negativos em y SOBEM o carro; positivos DESCEM o carro.
+    // Com ancoragem em bottom, todos os pneus ficam na mesma linha.
+    // Use y (em px) ou s (escala) aqui só se algum carro precisar de ajuste fino visual.
     const CAR_OFFSETS = {
-      'gol-g3':          { y: 0,    s: 1.00 },
-      'chevette':        { y: 0,    s: 1.00 },
-      'uno':             { y: -14,  s: 0.96 },
-      'gol-gti':         { y: 0,    s: 1.00 },
-      'kadett':          { y: 0,    s: 1.00 },
-      'opala-diplomata': { y: 0,    s: 1.02 },
-      'omega':           { y: 0,    s: 1.02 },
-      'prelude':         { y: 0,    s: 1.00 },
-      'civic-si':        { y: 0,    s: 1.00 },
-      'golf-gti-mk7':    { y: 0,    s: 1.00 },
-      'jetta-gli':       { y: 0,    s: 1.00 },
-      'rx7':             { y: 0,    s: 1.00 },
-      'skyline-r32':     { y: 0,    s: 1.00 },
-      'supra':           { y: 0,    s: 1.00 },
-      'skyline-r34':     { y: 0,    s: 1.00 },
-      'm3-e46':          { y: 0,    s: 1.00 },
-      'rs3':             { y: 0,    s: 1.00 }
+      'gol-g3':          { y: 0, s: 1.00 },
+      'chevette':        { y: 0, s: 1.00 },
+      'uno':             { y: 0, s: 0.96 },
+      'gol-gti':         { y: 0, s: 1.00 },
+      'kadett':          { y: 0, s: 1.00 },
+      'opala-diplomata': { y: 0, s: 1.02 },
+      'omega':           { y: 0, s: 1.02 },
+      'prelude':         { y: 0, s: 1.00 },
+      'civic-si':        { y: 0, s: 1.00 },
+      'golf-gti-mk7':    { y: 0, s: 1.00 },
+      'jetta-gli':       { y: 0, s: 1.00 },
+      'rx7':             { y: 0, s: 1.00 },
+      'skyline-r32':     { y: 0, s: 1.00 },
+      'supra':           { y: 0, s: 1.00 },
+      'skyline-r34':     { y: 0, s: 1.00 },
+      'm3-e46':          { y: 0, s: 1.00 },
+      'rs3':             { y: 0, s: 1.00 }
     };
 
     let currentIndex = 0;
@@ -338,7 +339,7 @@
       carMeta.textContent = `${currentCar.drivetrain} · ${currentCar.fuel === 'carb' ? 'CARB' : 'EFI'}`;
 
       const off = CAR_OFFSETS[currentCar.id] || { y: 0, s: 1 };
-      carLayer.style.transform = `translate(-50%, calc(-50% + ${off.y}px)) scale(${off.s})`;
+      carLayer.style.transform = `translateX(-50%) translateY(${off.y}px) scale(${off.s})`;
     }
 
     carSelect.addEventListener('change', (e) => updateCar(Number(e.target.value)));
